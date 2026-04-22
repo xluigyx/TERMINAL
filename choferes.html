@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+                
+                <div class="page-header">
+                    <h1>Gestión de Personal</h1>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-primary" onclick="openModal('modal-chofer')">+ Nuevo Chofer</button>
+                        <button class="btn-secondary" onclick="openModal('modal-ayudante')">+ Nuevo Ayudante</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3>👮‍♂️ Directorio de Conductores</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre Completo</th>
+                                    <th>Cédula / DNI</th>
+                                    <th>Licencia</th>
+                                    <th>Vencimiento</th>
+                                    <th>Teléfono</th>
+                                    <th>Estado</th>
+                                    <th style="text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-choferes">
+                                <tr><td colspan="7" class="table-empty">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🤝 Directorio de Ayudantes</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">Nombre Completo</th>
+                                    <th>Carnet / CI</th>
+                                    <th>Teléfono</th>
+                                    <th style="text-align: center; width: 150px;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ayudantes">
+                                <tr><td colspan="4" class="table-empty">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="modal-chofer" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modal-title-chofer">Registrar Chofer</h3>
+                            <button class="btn-close" onclick="closeModal('modal-chofer')">&times;</button>
+                        </div>
+                        <form id="form-chofer" class="form">
+                            <label>Nombre Completo<input type="text" name="nombre" placeholder="Ej: Juan Pérez" required></label>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <label>Cédula / DNI<input type="text" name="cedula" placeholder="12345678" required></label>
+                                <label>Teléfono<input type="tel" name="telefono" placeholder="+591 70000000"></label>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <label>Categoría Licencia
+                                    <select name="licencia" required>
+                                        <option value="A">Categoría A</option>
+                                        <option value="B">Categoría B</option>
+                                        <option value="C">Categoría C (Profesional)</option>
+                                    </select>
+                                </label>
+                                <label>Vencimiento Licencia<input type="date" name="vencimiento" required></label>
+                            </div>
+
+                            <label>Estado
+                                <select name="estado">
+                                    <option value="Activo">Activo</option>
+                                    <option value="Vacaciones">Vacaciones</option>
+                                    <option value="Suspendido">Suspendido</option>
+                                </select>
+                            </label>
+
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">Guardar Chofer</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="modal-ayudante" class="modal">
+                    <div class="modal-content" style="max-width: 400px;">
+                        <div class="modal-header">
+                            <h3 id="modal-title-ayudante">Registrar Ayudante</h3>
+                            <button class="btn-close" onclick="closeModal('modal-ayudante')">&times;</button>
+                        </div>
+                        <form id="form-ayudante" class="form">
+                            <label>Nombre Completo<input type="text" name="nombre" placeholder="Ej: Pedro Mamani" required></label>
+                            <label>Carnet de Identidad<input type="text" name="cedula" placeholder="1234567 LP" required></label>
+                            <label>Teléfono / Celular<input type="tel" name="telefono" placeholder="70012345" required></label>
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">Guardar Ayudante</button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/choferes.js"></script>
+</body>
+</html>

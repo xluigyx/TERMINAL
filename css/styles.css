@@ -1,0 +1,497 @@
+/* ==========================================================================
+   1. VARIABLES Y TEMA
+   ========================================================================== */
+:root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #0f172a;
+    --bg-darker: #020617;
+    --bg-lighter: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+}
+
+[data-theme="light"] {
+    --bg: #f8fafc; --bg-darker: #ffffff; --bg-lighter: #ffffff;
+    --text: #0f172a; --text-muted: #64748b; --border: #e2e8f0;
+}
+
+/* ==========================================================================
+   2. RESET Y BASE
+   ========================================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow: hidden; }
+
+/* ==========================================================================
+   3. LAYOUT
+   ========================================================================== */
+.app-shell { display: flex; height: 100vh; width: 100%; }
+
+/* Sidebar */
+.sidebar { width: 260px; background: var(--bg-darker); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 50; }
+.sidebar-header { height: 80px; display: flex; align-items: center; padding: 0 1.5rem; gap: 1rem; border-bottom: 1px solid var(--border); overflow: hidden; background: linear-gradient(to bottom, var(--bg-darker), var(--bg)); }
+.sidebar-logo-img { width: 32px; height: 32px; object-fit: contain; }
+.sidebar-company-name { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+
+/* Navegación */
+.nav-link { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; color: var(--text-muted); text-decoration: none; border-left: 3px solid transparent; transition: all 0.2s; white-space: nowrap; overflow: hidden; }
+.nav-link:hover { background: rgba(255, 255, 255, 0.03); color: var(--text); }
+.nav-link.active { background: rgba(99, 102, 241, 0.1); color: var(--text); border-left-color: var(--primary); }
+.nav-link .icon { font-size: 1.25rem; min-width: 24px; text-align: center; }
+
+/* Colapsado */
+.app-shell.collapsed .sidebar { width: 80px; }
+.app-shell.collapsed .sidebar-company-name, .app-shell.collapsed .nav-link .label { opacity: 0; pointer-events: none; display: none; }
+.app-shell.collapsed .sidebar-header { justify-content: center; padding: 0; }
+.app-shell.collapsed .nav-link { justify-content: center; padding: 1rem 0; }
+
+/* Main & Topbar */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; transition: margin-left 0.3s ease; }
+.topbar { height: 80px; background: var(--bg-lighter); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.sidebar-toggle { background: transparent; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; margin-right: 1rem; }
+.topbar-sub { display: block; font-size: 0.85rem; color: var(--text-muted); }
+
+/* User Pill */
+.user-pill { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; background: var(--bg-darker); border-radius: 2rem; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
+.user-pill:hover { border-color: var(--primary); }
+.user-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--success)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; }
+.theme-toggle { background: var(--bg-darker); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--text); font-size: 1.2rem; }
+
+/* ==========================================================================
+   4. COMPONENTES
+   ========================================================================== */
+.content { flex: 1; padding: 2rem; overflow-y: auto; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.card { background: var(--bg-lighter); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+
+/* Tablas */
+.table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.table th { text-align: left; padding: 1rem; color: var(--text); font-weight: 700; border-bottom: 2px solid var(--border); }
+.table td { padding: 1rem; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.table td:first-child { color: var(--text); font-weight: 600; }
+.table-empty { text-align: center; padding: 2rem; }
+
+/* Botones */
+button { font-family: inherit; }
+.btn-primary { background: var(--primary); color: white; padding: 0.6rem 1.2rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: var(--bg-darker); color: var(--text); padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+.btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--danger); cursor: pointer; }
+.btn-danger:hover { background: var(--danger); color: white; }
+.btn-success { background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--success); cursor: pointer; font-weight: 600; }
+.btn-success:hover { background: var(--success); color: white; }
+.btn-warning { background: var(--warning); color: white; padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+
+/* Badges */
+.badge { padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.badge-success { background: #10b981; color: white; }
+.badge-warning { background: #f59e0b; color: white; }
+.badge-danger { background: #ef4444; color: white; }
+.badge-tipo { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; border: 1px solid currentColor; }
+
+/* Formularios */
+.form label { display: block; margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.3rem; }
+.form input, .form select, .form textarea { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 1rem; }
+.form input:focus { border-color: var(--primary); outline: none; }
+.input-full { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+
+/* ==========================================================================
+   5. MODALES (ARREGLADO)
+   ========================================================================== */
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+.modal.show { display: flex; animation: fadeIn 0.2s; }
+
+/* MODAL STANDARD */
+.modal-content {
+    background: var(--bg-darker); border-radius: 16px; padding: 2rem;
+    width: 95%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 0.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); border: 1px solid var(--border);
+}
+
+/* HEADER DEL MODAL (AQUÍ ESTABA EL ERROR DEL BOTÓN CERRAR) */
+.modal-header { 
+    display: flex; 
+    justify-content: space-between; /* Título izquierda, X derecha */
+    align-items: center; 
+    width: 100%; 
+    margin-bottom: 1.5rem; 
+    position: relative; /* Para asegurar contexto */
+}
+.modal-header h3 { margin: 0; font-size: 1.4rem; color: var(--text); }
+.btn-close { font-size: 2rem; line-height: 1; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0; margin: 0; }
+.btn-close:hover { color: var(--danger); }
+
+/* MODALES ESPECIALES */
+/* ==========================================================================
+   CORRECCIÓN EN CSS/STYLES.CSS
+   (Busca la sección de MODALES y reemplaza o agrega esto al final)
+   ========================================================================== */
+
+/* Regla general para el modal de plantilla */
+#modal-plantilla .modal-content { 
+    max-width: 1100px; 
+    flex-direction: column !important; /* IMPORTANTE: Esto arregla el título a la izquierda */
+    gap: 1rem; 
+}
+
+/* En pantallas grandes, el cuerpo interno sí debe ser horizontal */
+@media (min-width: 900px) {
+    #modal-plantilla .modal-body-grid {
+        display: flex;
+        gap: 2rem;
+    }
+}
+
+/* En celulares, una columna */
+@media (max-width: 899px) {
+    #modal-plantilla .modal-content {
+        flex-direction: column;
+    }
+}
+/* ==========================================================================
+   6. ASIENTOS (GRILLA CORREGIDA)
+   ========================================================================== */
+.seat-grid {
+    display: grid; gap: 10px; margin: 0 auto; padding: 20px;
+    background: rgba(255,255,255,0.05); border-radius: 16px; border: 1px dashed var(--border);
+    justify-content: center; /* Centrar la grilla */
+}
+
+/* ASIENTO INDIVIDUAL */
+.seat-item, .seat-btn {
+    width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    border-radius: 8px 8px 12px 12px; /* Forma de butaca */
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3); margin-bottom: 4px;
+    transition: all 0.1s;
+}
+.seat-item:active, .seat-btn:active { transform: translateY(3px); box-shadow: none; }
+
+/* COLORES */
+.seat-item.activo, .seat-btn.disponible { background-color: var(--bg-darker); border: 2px solid var(--success); color: var(--success); }
+.seat-item.inactivo, .seat-btn.ocupado { background-color: rgba(239,68,68,0.2); border: 2px solid var(--danger); color: var(--danger); opacity: 0.7; cursor: not-allowed; box-shadow: none; transform: translateY(2px); }
+.seat-btn.reservado { background-color: rgba(245,158,11,0.2); border: 2px solid var(--warning); color: var(--warning); }
+.seat-btn.seleccionado { background-color: var(--primary); border-color: var(--primary); color: white; }
+
+/* PASILLO INVISIBLE */
+.seat-item.pasillo {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    pointer-events: none; opacity: 0.1; width: 30px; /* Pasillo más angosto */
+}
+
+/* OTROS */
+.piso-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 3rem; }
+.toggle-container { display: flex; align-items: center; gap: 10px; margin: 1rem 0; }
+.toggle-switch { position: relative; width: 40px; height: 20px; }
+.toggle-switch input { opacity: 0; }
+.slider { position: absolute; top:0; left:0; right:0; bottom:0; background: #555; border-radius: 20px; transition: .4s; }
+.slider:before { position: absolute; content:""; height:16px; width:16px; left:2px; bottom:2px; background: white; border-radius: 50%; transition: .4s; }
+input:checked + .slider { background: var(--primary); }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* =======================================================
+   ESTILO PARA SELECT DENTRO DE LA TABLA (Combobox Plantilla)
+   ======================================================= */
+
+.table-select {
+    width: 100%;
+    max-width: 250px; /* Ancho máximo para que no deforme la tabla */
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--bg); /* Fondo oscuro */
+    color: var(--text);          /* Texto claro */
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+    
+    /* Quitar estilo nativo feo */
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    
+    /* Flechita personalizada */
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 10px;
+    padding-right: 30px; /* Espacio para la flecha */
+}
+
+/* Efecto Hover/Focus */
+.table-select:hover, .table-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* Opciones del menú (Dropdown) */
+.table-select option {
+    background-color: var(--bg-darker);
+    color: var(--text);
+    padding: 10px;
+}
+
+@media print { .app-shell, .modal { display: none !important; } body { background: white; color: black; overflow: visible; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* =======================================================
+   ESTILOS DEL SELECTOR DE SUCURSAL (HEADER)
+   ======================================================= */
+
+#global-sucursal-select {
+    appearance: none;
+    -webkit-appearance: none;
+    
+    background-color: transparent; /* Fondo transparente en la barra */
+    border: 1px solid transparent;
+    border-radius: 6px;
+    
+    color: var(--primary);     /* Color de la letra en la barra */
+    font-weight: 800;
+    font-size: 1.1rem;
+    font-family: inherit;
+    
+    padding: 4px 25px 4px 8px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+    
+    /* ICONO DE FLECHA */
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236366f1%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 5px center;
+    background-size: 10px;
+
+    /* --- SOLUCIÓN MÁGICA --- */
+    color-scheme: dark; /* Fuerza al navegador a dibujar el menú en modo oscuro */
+}
+
+/* Opciones internas */
+#global-sucursal-select option {
+    background-color: #020617; /* Fondo negro explícito */
+    color: #ffffff;            /* Texto blanco explícito */
+    padding: 10px;
+}
+
+#global-sucursal-select:hover:not(:disabled) {
+    background-color: rgba(99, 102, 241, 0.1);
+    border-color: var(--primary);
+}
+
+#global-sucursal-select:disabled {
+    color: var(--text-muted);
+    cursor: default;
+    opacity: 0.8;
+    background-image: none;
+    padding-right: 8px;
+}
+
+/* ==========================================================================
+   9. DISEÑO RESPONSIVE (CELULAR)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    /* 1. LAYOUT PRINCIPAL */
+    .app-shell {
+        flex-direction: column; /* Cambiar a vertical si fuera necesario, pero mantenemos row con overlay */
+    }
+
+    /* Ocultar Sidebar por defecto en celular */
+    .sidebar {
+        position: fixed;
+        left: -260px; /* Escondido a la izquierda */
+        top: 0;
+        bottom: 0;
+        z-index: 1000;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+        transition: left 0.3s ease;
+        width: 260px !important; /* Forzar ancho completo al abrir */
+    }
+
+    /* Clase para mostrar el sidebar cuando se toca el botón */
+    .sidebar.mobile-open {
+        left: 0;
+    }
+
+    /* Fondo oscuro cuando el menú está abierto */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+        backdrop-filter: blur(2px);
+    }
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    /* 2. TOPBAR (Barra Superior) */
+    .topbar {
+        padding: 0 1rem;
+        height: 60px;
+        gap: 10px;
+    }
+    
+    .topbar .sidebar-toggle {
+        display: flex !important; /* Asegurar que el botón hamburguesa se vea */
+        font-size: 1.5rem;
+    }
+
+    /* Ocultar nombre de usuario largo en celular */
+    .user-pill span {
+        display: none;
+    }
+    .user-pill {
+        padding: 5px;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        justify-content: center;
+    }
+    .user-avatar { margin: 0; width: 30px; height: 30px; font-size: 0.8rem; }
+
+    /* 3. CONTENIDO PRINCIPAL */
+    .content {
+        padding: 1rem; /* Menos relleno */
+        height: calc(100vh - 60px); /* Ajustar altura */
+    }
+
+    /* Títulos y Botones Header */
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .page-header button {
+        width: 100%; /* Botones anchos para tocar fácil */
+    }
+
+    /* 4. TABLAS (Scroll Horizontal) */
+    .card {
+        padding: 1rem;
+        overflow-x: hidden; /* Evitar desborde del card */
+    }
+    
+    /* Contenedor responsivo para tablas */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto; /* Scroll horizontal si la tabla es muy ancha */
+        -webkit-overflow-scrolling: touch; /* Scroll suave en iPhone */
+    }
+    
+    /* Ajustes de celdas */
+    .table th, .table td {
+        white-space: nowrap; /* Evitar que el texto se parta feo */
+        padding: 0.8rem 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    /* 5. MODALES */
+    .modal-content {
+        width: 95%;
+        padding: 1rem;
+        max-height: 95vh;
+    }
+    .modal-header h3 { font-size: 1.2rem; }
+
+    /* Grids de Formularios (Poner inputs uno debajo de otro) */
+    form div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important; /* Forzar 1 columna */
+    }
+
+    /* 6. PANELES DOBLES (Como Encomiendas o Asientos) */
+    main.content[style*="display: flex"] {
+        flex-direction: column; /* Paneles uno debajo del otro */
+        height: auto !important; /* Quitar altura fija */
+    }
+    
+    /* Ajuste panel izquierdo (Lista) */
+    .card[style*="width: 350px"] {
+        width: 100% !important;
+        height: 300px; /* Altura fija para la lista */
+    }
+
+    /* Panel derecho (Detalles) */
+    #panel-encomiendas, .asientos-derecha {
+        width: 100% !important;
+        display: none; /* Oculto hasta seleccionar */
+    }
+    /* Mostrar panel cuando se selecciona algo (controlado por JS) */
+    #panel-encomiendas[style*="display: flex"] {
+        display: flex !important;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        z-index: 2000;
+        margin: 0;
+        border-radius: 0;
+        height: 100vh;
+    }
+    
+    /* Botón cerrar panel móvil (Agregaremos dinámicamente) */
+    .btn-cerrar-panel-movil {
+        display: block;
+    }
+
+    /* Asientos Bus */
+    .seat-grid {
+        gap: 5px; 
+        padding: 10px;
+    }
+    .seat-item, .seat-btn {
+        width: 35px; height: 35px; font-size: 0.75rem;
+    }
+}
+
+/* ==========================================================================
+   10. MODALES DE MENSAJE (ALERTAS BONITAS)
+   ========================================================================== */
+.modal-msg-content {
+    text-align: center;
+    max-width: 400px !important;
+    padding: 2.5rem 2rem !important;
+    border-radius: 16px !important;
+    background: var(--bg-lighter);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border);
+}
+
+.modal-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    line-height: 1;
+}
+
+.modal-msg-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text);
+    font-size: 1.5rem;
+}
+
+.modal-msg-content p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.btn-row {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn-row button {
+    min-width: 120px;
+    padding: 10px 20px;
+    font-size: 1rem;
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+                
+                <div class="page-header">
+                    <h1>Gestión de Usuarios</h1>
+                    <button class="btn-primary" onclick="openModal('modal-usuario')">+ Nuevo Usuario</button>
+                </div>
+
+                <div class="card">
+                    <h3>Usuarios del Sistema</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre Completo</th>
+                                    <th>Usuario</th>
+                                    <th>Rol</th>
+                                    <th>Sucursal</th>
+                                    <th>Estado</th>
+                                    <th style="text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-usuarios">
+                                <tr><td colspan="6" class="table-empty">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="modal-usuario" class="modal">
+                    <div class="modal-content" style="max-width: 450px;">
+                        <div class="modal-header">
+                            <h3 id="modal-title">Registrar Usuario</h3>
+                            <button class="btn-close" onclick="closeModal('modal-usuario')">&times;</button>
+                        </div>
+                        <form id="form-usuario" class="form">
+                            <label>Nombre Completo<input type="text" name="nombre" placeholder="Ej: Juan Pérez" required></label>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <label>Usuario (Login)<input type="text" name="username" required></label>
+                                <label>Contraseña<input type="text" name="password" required></label>
+                            </div>
+
+                            <label>Rol de Acceso
+                                <select name="rol" required>
+                                    <option value="">-- Seleccione --</option>
+                                    <option value="Administrador General">Administrador General (Acceso Total)</option>
+                                    <option value="Administrador Sucursal">Administrador Sucursal</option>
+                                    <option value="Boletero">Boletero (Ventas)</option>
+                                    <option value="Encargado Carga">Encargado Carga (Encomiendas)</option>
+                                    <option value="Chofer">Chofer (Solo sus viajes)</option>
+                                </select>
+                            </label>
+
+                            <label>Sucursal Asignada
+                                <select name="sucursal" required>
+                                    <option value="Todas">Todas (Solo Admin General)</option>
+                                    <option value="La Paz">La Paz</option>
+                                    <option value="Cochabamba">Cochabamba</option>
+                                    <option value="Santa Cruz">Santa Cruz</option>
+                                    <option value="Oruro">Oruro</option>
+                                    <option value="Sucre">Sucre</option>
+                                    <option value="Potosí">Potosí</option>
+                                    <option value="Tarija">Tarija</option>
+                                    <option value="Beni">Beni</option>
+                                    <option value="Pando">Pando</option>
+                                </select>
+                            </label>
+
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">Guardar Usuario</button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>

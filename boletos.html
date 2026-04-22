@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venta de Boletos - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* Estilos específicos para Boletos */
+        .input-full { width: 100%; padding: 8px; margin-bottom: 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+        .pasajero-row { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .asiento-badge { background: var(--primary); color: white; padding: 5px; border-radius: 4px; text-align: center; font-weight: bold; }
+        
+        /* Items de la lista de salidas */
+        .salida-item { padding: 1rem; border-radius: 8px; background: var(--bg-lighter); border: 1px solid var(--border); margin-bottom: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .salida-item:hover { border-color: var(--primary); transform: translateX(3px); }
+        .salida-item.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .salida-item.active p, .salida-item.active div, .salida-item.active span { color: rgba(255,255,255,0.95) !important; }
+        
+        /* Indicadores de Asientos (Leyenda) */
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .dot.disponible { border: 2px solid var(--success); background: transparent; }
+        .dot.ocupado { background: var(--danger); border: 2px solid var(--danger); }
+        .dot.reservado { background: var(--warning); border: 2px solid var(--warning); }
+        .dot.seleccionado { background: var(--primary); border: 2px solid var(--primary); }
+        
+        /* Botones del Mapa de Asientos */
+        .seat-btn { width: 45px; height: 45px; border-radius: 8px; border: 2px solid var(--success); background: var(--bg-darker); color: var(--text); font-weight: bold; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .seat-btn:hover { background: var(--success); color: white; }
+        .seat-btn.ocupado { background: var(--danger); border-color: var(--danger); color: white; opacity: 0.8; }
+        .seat-btn.reservado { background: var(--warning); border-color: var(--warning); color: #000; font-weight: 800; }
+        .seat-btn.seleccionado { background-color: var(--primary) !important; border-color: var(--primary) !important; color: white !important; box-shadow: 0 0 8px rgba(99, 102, 241, 0.6); transform: scale(1.1); }
+        .seat-item.pasillo { display: flex; align-items: center; justify-content: center; color: #555; font-size: 1.2rem; }
+        
+        /* Tabs tipo Radio Button */
+        .radio-tab { cursor: pointer; text-align: center; }
+        .radio-tab input { display: none; }
+        .radio-tab span { display: block; padding: 0.5rem; border-radius: 6px; color: var(--text-muted); transition: 0.3s; border: 1px solid transparent; }
+        .radio-tab input:checked + span { background: var(--bg-lighter); color: var(--primary); font-weight: bold; border-color: var(--primary); }
+        
+        /* Contenedor de botones de acción (Fix Responsivo) */
+        .botones-accion { display: flex; gap: 10px; width: auto; }
+
+        /* Ajustes Móviles */
+        @media (max-width: 768px) {
+            .pasajero-row { grid-template-columns: 1fr; border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 10px; background: var(--bg-darker); }
+            .asiento-badge { width: 100%; margin-bottom: 5px; }
+            .botones-accion { width: 100%; }
+            .botones-accion button { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content" style="display: flex; gap: 2rem; height: calc(100vh - 80px);">
+                
+                <div class="card" style="width: 350px; display: flex; flex-direction: column; overflow: hidden; padding: 0;">
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border); background: var(--bg-darker);">
+                        <h3 style="margin: 0; margin-bottom: 0.5rem;">Salidas Habilitadas</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="date" id="filtro-fecha-venta" style="flex: 1; padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                            <button class="btn-secondary" onclick="refrescarTodo()" title="Actualizar datos" style="padding: 0 12px; font-size: 1.2rem; cursor: pointer;">
+                                <span id="icon-refresh" style="display: inline-block;">🔄</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="lista-salidas" style="overflow-y: auto; flex: 1; padding: 0.5rem;">
+                        <p style="text-align: center; color: #666; padding: 2rem;">Cargando salidas...</p>
+                    </div>
+                </div>
+
+                <div class="card" id="panel-venta" style="flex: 1; display: none; flex-direction: column; overflow: hidden;">
+                    <div style="padding-bottom: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+                        <div>
+                            <h2 id="titulo-ruta" style="margin: 0; color: var(--primary);">Seleccione una salida</h2>
+                            <p id="subtitulo-bus" style="margin: 0; color: var(--text-muted);">---</p>
+                        </div>
+                        <div class="leyenda" style="display: flex; gap: 15px; font-size: 0.8rem; flex-wrap: wrap; justify-content: flex-end;">
+                            <span style="display: flex; align-items: center; gap: 5px;"><span class="dot disponible"></span> Libre</span>
+                            <span style="display: flex; align-items: center; gap: 5px;"><span class="dot ocupado"></span> Vendido</span>
+                            <span style="display: flex; align-items: center; gap: 5px;"><span class="dot reservado"></span> Reserva</span>
+                            <span style="display: flex; align-items: center; gap: 5px;"><span class="dot seleccionado"></span> Tu Selección</span>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                        <div id="contenedor-piso1" style="text-align: center;">
+                            <h4 style="color: var(--text-muted); margin-bottom: 1rem;">📍 PISO 1</h4>
+                            <div id="grid-piso1" class="seat-grid"></div>
+                        </div>
+                        <div id="contenedor-piso2" style="text-align: center; display: none;">
+                            <h4 style="color: var(--text-muted); margin-bottom: 1rem;">🚌 PISO 2</h4>
+                            <div id="grid-piso2" class="seat-grid"></div>
+                        </div>
+                    </div>
+
+                    <div id="panel-accion-multiple" style="background: var(--bg-lighter); padding: 15px; border-top: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <span style="font-weight: bold; color: var(--text); font-size: 1.1rem;">
+                            <span id="contador-seleccion">0</span> asientos
+                        </span>
+                        
+                        <div class="botones-accion">
+                            <button class="btn-warning" onclick="reservaRapida()">⚡ RESERVA</button>
+                            <button class="btn-primary" onclick="abrirModalVenta()">📝 VENDER</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="modal-boleto" class="modal">
+                    <div class="modal-content" style="max-width: 600px;">
+                        <div class="modal-header">
+                            <h3>Vender Asientos: <span id="lbl-asientos-seleccionados" style="color: var(--primary);"></span></h3>
+                            <button class="btn-close" onclick="closeModal('modal-boleto')">&times;</button>
+                        </div>
+                        <form id="form-boleto" class="form">
+                            <div style="display: flex; gap: 10px; margin-bottom: 1rem; background: var(--bg-darker); padding: 5px; border-radius: 8px;">
+                                <label class="radio-tab" style="flex: 1;"><input type="radio" name="tipoDocumento" value="Recibo" checked onchange="toggleFactura(false)"><span>📄 Recibo</span></label>
+                                <label class="radio-tab" style="flex: 1;"><input type="radio" name="tipoDocumento" value="Factura" onchange="toggleFactura(true)"><span>🧾 Factura</span></label>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem;">
+                                <label>NIT / CI Facturación<input type="text" name="nitFactura" id="input-nit" placeholder="Opcional"></label>
+                                <label>Razón Social<input type="text" name="razonFactura" id="input-razon" placeholder="Opcional"></label>
+                            </div>
+                            
+                            <hr style="border: 0; border-top: 1px dashed var(--border); margin: 1rem 0;">
+                            
+                            <h4 style="margin-bottom: 0.5rem; color: var(--primary);">Datos de Pasajeros</h4>
+                            <div id="lista-pasajeros-inputs" style="max-height: 300px; overflow-y: auto; padding-right: 5px;"></div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem;">
+                                <label>Precio Boleto (Bs)<input type="number" name="precio" id="input-precio" step="1" required></label>
+                                <label>Método Pago
+                                    <select name="metodoPago">
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="QR">QR Simple</option>
+                                        <option value="Transferencia">Transferencia</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem; font-size: 1.1rem;">CONFIRMAR VENTA</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="modal-info-boleto" class="modal">
+                    <div class="modal-content" style="max-width: 450px;">
+                        <div class="modal-header">
+                            <h3>Gestión de Boleto</h3>
+                            <button class="btn-close" onclick="closeModal('modal-info-boleto')">&times;</button>
+                        </div>
+                        
+                        <div id="vista-info-boleto">
+                            <div id="info-boleto-contenido" style="margin: 1rem 0; text-align: left; line-height: 1.6;"></div>
+                            <div id="acciones-boleto" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+
+                        <div id="form-cobrar-reserva" style="display:none; text-align:left; margin-bottom:1rem;">
+                            <hr><h4 style="color:var(--success)">Confirmar Venta</h4>
+                            <label>Nombre Pasajero<input type="text" id="cobro-nombre" class="input-full" required></label>
+                            <label>CI<input type="text" id="cobro-ci" class="input-full" required></label>
+                            <label>Precio (Bs)<input type="number" id="cobro-precio" class="input-full" value="50"></label>
+                            <button class="btn-success" onclick="ejecutarCobro()" style="width: 100%; margin-top:10px;">💰 COBRAR AHORA</button>
+                        </div>
+
+                        <div id="form-editar-boleto" style="display:none; text-align:left;">
+                            <div style="background: rgba(245, 158, 11, 0.1); padding: 10px; border-radius: 8px; border: 1px dashed var(--warning); margin-bottom: 10px;">
+                                <h4 style="margin:0; color:var(--warning);">✏️ Modificar / Facturar</h4>
+                                <p style="margin:5px 0 0; font-size:0.8rem; color:#aaa;">Edite precio o datos de factura.</p>
+                            </div>
+                            
+                            <label>Nombre Pasajero<input type="text" id="edit-nombre" class="input-full"></label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <label>CI<input type="text" id="edit-ci" class="input-full"></label>
+                                <label>Precio (Bs)<input type="number" id="edit-precio" class="input-full" style="font-weight:bold; color:var(--success);"></label>
+                            </div>
+
+                            <hr style="border:0; border-top:1px dashed var(--border); margin:10px 0;">
+                            
+                            <label>Tipo Documento
+                                <select id="edit-tipo-doc" class="input-full">
+                                    <option value="Recibo">Recibo</option>
+                                    <option value="Factura">Factura</option>
+                                </select>
+                            </label>
+                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                                <label>NIT<input type="text" id="edit-nit" class="input-full" placeholder="0"></label>
+                                <label>Razón Social<input type="text" id="edit-razon" class="input-full" placeholder="Nombre Factura"></label>
+                            </div>
+
+                            <div style="display:flex; gap:10px; margin-top:15px;">
+                                <button class="btn-secondary" onclick="cancelarEdicion()" style="flex:1;">Cancelar</button>
+                                <button class="btn-primary" onclick="guardarEdicionBoleto()" style="flex:1;">💾 Guardar</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="modal-detalles-viaje" class="modal">
+                    <div class="modal-content" style="max-width: 800px;">
+                        <div class="modal-header"><h3>📋 Manifiesto de Viaje</h3><button class="btn-close" onclick="closeModal('modal-detalles-viaje')">&times;</button></div>
+                        <div style="padding: 1rem; max-height: 70vh; overflow-y: auto;">
+                            <input type="hidden" id="hab-id-imprimir">
+                            <div id="contenido-detalles-viaje"></div>
+                            <button class="btn-primary" onclick="imprimirManifiesto(document.getElementById('hab-id-imprimir').value)" style="width: 100%; margin-top: 1rem;">🖨️ Imprimir Lista</button>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/boletos.js"></script>
+</body>
+</html>

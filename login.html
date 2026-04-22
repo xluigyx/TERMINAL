@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Acceso al Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* ESTILOS EXCLUSIVOS PARA EL LOGIN */
+        body.login-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Altura completa */
+            background: var(--bg-darker);
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .login-card {
+            background: var(--bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin: 20px; /* Margen para celulares */
+        }
+
+        .login-logo img {
+            width: 80px;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+        }
+
+        .login-card h2 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-lighter);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box; /* Importante para que no se salga */
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Error visual */
+        .input-error {
+            border-color: var(--danger) !important;
+            animation: shake 0.3s;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 1.5rem;
+            display: none;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+</head>
+<body class="login-body">
+    
+    <div class="login-card">
+        <div class="login-logo">
+            <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png" alt="Logo">
+        </div>
+        <h2>Bienvenido</h2>
+        <p>Ingrese sus credenciales para continuar</p>
+        
+        <form id="form-login">
+            <div class="input-group">
+                <label>Usuario</label>
+                <input type="text" id="user" required placeholder="admin">
+            </div>
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" id="pass" required placeholder="••••••">
+            </div>
+            
+            <button type="submit" class="btn-login">INGRESAR</button>
+            
+            <div id="error-msg" class="error-msg">Usuario o contraseña incorrectos</div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. LIMPIAR SESIÓN PREVIA AL ENTRAR AL LOGIN
+            localStorage.removeItem('usuarioLogueado');
+            localStorage.removeItem('sucursalSeleccionada');
+
+            // 2. VERIFICAR ADMIN POR DEFECTO (AUTO-FIX)
+            let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            
+            // Si no hay usuarios, o si borraste al admin por error, esto lo recrea
+            const existeAdmin = usuarios.find(u => u.username === 'admin');
+            
+            if (usuarios.length === 0 || !existeAdmin) {
+                const superAdmin = {
+                    id: 1, 
+                    nombre: 'Super Admin', 
+                    username: 'admin', 
+                    password: '123',
+                    rol: 'Administrador General', // ROL CRÍTICO PARA EL MENÚ
+                    sucursal: 'Todas', 
+                    estado: 'Activo'
+                };
+                
+                if(!existeAdmin) usuarios.push(superAdmin);
+                else usuarios[0] = superAdmin; // Restaurar si estaba dañado
+
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                console.log("✅ Admin por defecto restaurado: admin / 123");
+            }
+        });
+
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userField = document.getElementById('user');
+            const passField = document.getElementById('pass');
+            const user = userField.value.trim();
+            const pass = passField.value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            // Limpiar estados visuales
+            userField.classList.remove('input-error');
+            passField.classList.remove('input-error');
+            errorMsg.style.display = 'none';
+
+            // Obtener usuarios
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const usuarioEncontrado = usuarios.find(u => u.username.toLowerCase() === user.toLowerCase() && u.password === pass);
+
+            if (usuarioEncontrado) {
+                // Verificar Estado
+                if (usuarioEncontrado.estado !== 'Activo') {
+                    mostrarError("🚫 Usuario suspendido. Contacte al administrador.");
+                    return;
+                }
+                
+                // GUARDAR SESIÓN
+                localStorage.setItem('usuarioLogueado', JSON.stringify(usuarioEncontrado));
+                
+                // Configurar sucursal inicial
+                // Si es admin general, por defecto 'La Paz', si no, su sucursal asignada
+                const sucursalInicial = (usuarioEncontrado.sucursal === 'Todas') ? 'La Paz' : usuarioEncontrado.sucursal;
+                localStorage.setItem('sucursalSeleccionada', sucursalInicial);
+                
+                // REDIRIGIR
+                window.location.href = 'index.html';
+                
+            } else {
+                // Error de credenciales
+                userField.classList.add('input-error');
+                passField.classList.add('input-error');
+                mostrarError("❌ Usuario o contraseña incorrectos");
+            }
+        });
+
+        function mostrarError(msg) {
+            const el = document.getElementById('error-msg');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

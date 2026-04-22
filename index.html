@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* ESTILOS ESPECÍFICOS DEL DASHBOARD */
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+        .dashboard-header h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .dashboard-header p { color: var(--text-muted); margin: 0; }
+
+        /* GRILLA DE TARJETAS (KPIs) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 columnas en PC */
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-lighter);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-3px); }
+
+        /* Bordes de colores para diferenciar */
+        .kpi-card.blue { border-left: 5px solid #3b82f6; }
+        .kpi-card.green { border-left: 5px solid #10b981; }
+        .kpi-card.orange { border-left: 5px solid #f59e0b; }
+        .kpi-card.purple { border-left: 5px solid #8b5cf6; }
+
+        .kpi-label {
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        /* GRILLA DE PANELES INFERIORES */
+        .panels-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 columnas */
+            gap: 1.5rem;
+        }
+
+        .panel-card {
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+        }
+        .panel-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+        .panel-header h3 { margin: 0; font-size: 1.1rem; }
+        .panel-content {
+            padding: 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        /* ITEMS DE LISTA */
+        .list-item {
+            padding: 12px 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+        .list-item:hover { background: rgba(255,255,255,0.02); }
+        .list-item:last-child { border-bottom: none; }
+        
+        .item-icon {
+            width: 40px; height: 40px;
+            background: var(--bg-darker);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            border: 1px solid var(--border);
+        }
+
+        /* RESPONSIVE (CELULAR) */
+        @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 1rem; } /* 2 columnas en tablet */
+            .panels-grid { grid-template-columns: 1fr; } /* 1 columna paneles */
+        }
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr; } /* 1 columna celular */
+            .kpi-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+
+                <div class="dashboard-header">
+                    <h1 id="welcome-msg">¡Hola, Usuario!</h1>
+                    <p>Resumen de actividad del sistema para hoy.</p>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card blue">
+                        <span class="kpi-label">Flotas</span>
+                        <div class="kpi-value" id="total-flotas">0</div>
+                    </div>
+                    <div class="kpi-card green">
+                        <span class="kpi-label">Pasajes Hoy</span>
+                        <div class="kpi-value" id="total-boletos">0</div>
+                    </div>
+                    <div class="kpi-card orange">
+                        <span class="kpi-label">Encomiendas</span>
+                        <div class="kpi-value" id="total-encomiendas">0</div>
+                    </div>
+                    <div class="kpi-card purple">
+                        <span class="kpi-label">Usuarios</span>
+                        <div class="kpi-value" id="total-usuarios">0</div>
+                    </div>
+                </div>
+
+                <div class="panels-grid">
+                    
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h3>🚌 Próximas Salidas (Hoy)</h3>
+                        </div>
+                        <div class="panel-content" id="habilitaciones-hoy">
+                            <p style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Cargando...</p>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h3>⚡ Actividad Reciente</h3>
+                        </div>
+                        <div class="panel-content" id="actividad-reciente">
+                            <p style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Cargando...</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

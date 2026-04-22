@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flotas - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+                
+                <div class="page-header">
+                    <h1>Gestión de Flotas</h1>
+                    <button class="btn-primary" onclick="openModal('modal-flota')">+ Registrar Flota</button>
+                </div>
+
+                <div class="card">
+                    <h3>Flotas Registradas</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Marca</th>
+                                    <th>Modelo</th>
+                                    <th>Año</th>
+                                    <th>Capacidad</th>
+                                    <th>Plantilla</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-flotas">
+                                <tr><td colspan="8" class="table-empty">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="page-header">
+                        <h3>Plantillas de Asientos</h3>
+                        <button class="btn-primary" onclick="openModal('modal-plantilla')">+ Crear Plantilla</button>
+                    </div>
+                    <div id="lista-plantillas" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;"></div>
+                </div>
+
+                <div id="modal-flota" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Registrar Flota</h3>
+                            <button class="btn-close" onclick="closeModal('modal-flota')">&times;</button>
+                        </div>
+                        <form id="form-flota" class="form">
+                            <label>Placa<input type="text" name="placa" placeholder="ABC-123" required></label>
+                            <label>Marca<input type="text" name="marca" placeholder="Volvo" required></label>
+                            <label>Modelo<input type="text" name="modelo" placeholder="B11R" required></label>
+                            <label>Año<input type="number" name="anio" min="1900" max="2030" required></label>
+                            <label>Plantilla de Asientos
+                                <select name="plantillaId" id="select-plantilla" required>
+                                    <option value="">-- Seleccione --</option>
+                                </select>
+                            </label>
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Registrar Flota</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="modal-plantilla" class="modal">
+                    <div class="modal-content" style="max-width: 1000px;"> <div class="modal-header">
+                            <h3>Diseñador de Plantilla</h3>
+                            <button class="btn-close" onclick="closeModal('modal-plantilla')">&times;</button>
+                        </div>
+                        
+                        <div style="display: flex; flex-wrap: wrap; gap: 2rem; width: 100%;">
+                            
+                            <div class="configuracion-izquierda" style="flex: 1; min-width: 300px;">
+                                <form id="form-plantilla" class="form">
+                                    <label>Nombre de la Plantilla
+                                        <input type="text" name="nombre" placeholder="Bus Estándar 2-2" required>
+                                    </label>
+                                    
+                                    <hr style="border:0; border-top:1px solid var(--border); margin: 10px 0;">
+                                    
+                                    <h3>Configuración Piso 1</h3>
+                                    <label>Número de Filas
+                                        <input type="number" name="filas" min="5" max="20" value="10" required>
+                                    </label>
+                                    <label>Distribución
+                                        <select name="configuracion" required>
+                                            <option value="2-2">2-2 (Estándar)</option>
+                                            <option value="2-1">2-1 (Semi-cama)</option>
+                                            <option value="1-2">1-2 (Semi-cama invertido)</option>
+                                            <option value="1-1">1-1 (Cama)</option>
+                                        </select>
+                                    </label>
+                                    
+                                    <div class="toggle-container" style="margin-top: 15px;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="doble-piso">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="toggle-label" onclick="document.getElementById('doble-piso').click()" style="cursor:pointer; font-weight:bold;">
+                                            Bus Doble Piso (Leito)
+                                        </span>
+                                    </div>
+
+                                    <div id="piso2-config" style="display:none; margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                                        <label>Filas Piso 2 (Superior)
+                                            <input type="number" name="filasPiso2" min="3" max="15" value="8">
+                                        </label>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 1rem; font-size: 1.1rem;">
+                                        Guardar Plantilla
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="asientos-derecha" style="flex: 1.5; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; min-width: 300px; max-height: 70vh; overflow-y: auto;">
+                                <h3 style="text-align: center; margin-top: 0; color: var(--text-muted);">Vista Previa</h3>
+                                <p style="text-align:center; font-size:0.8rem; color:#aaa;">Toque los asientos para activarlos/desactivarlos</p>
+                                
+                                <div class="piso-container" style="flex-direction: column; gap: 20px;">
+                                    <div class="piso" id="preview-piso1" style="margin: 0 auto;">
+                                        </div>
+                                    
+                                    <div id="preview-piso2-section" class="piso" style="display:none; margin: 0 auto; border-top: 2px dashed var(--border); padding-top: 20px;">
+                                        <h4 style="text-align:center; margin-bottom:10px;">🚌 PISO 2 (Superior)</h4>
+                                        <div id="preview-piso2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="modal-ver-plantilla" class="modal">
+                    <div class="modal-content" style="max-width: 500px;">
+                        <div class="modal-header">
+                            <h3 id="plantilla-nombre">Plantilla</h3>
+                            <button class="btn-close" onclick="closeModal('modal-ver-plantilla')">&times;</button>
+                        </div>
+                        <div class="modal-body" style="text-align: center;">
+                            <h4 style="color: var(--primary);">📍 PISO 1 (Inferior)</h4>
+                            <div class="seat-grid" id="preview-ver-piso1"></div>
+                            
+                            <div id="preview-ver-piso2-section" style="display: none; width: 100%; margin-top: 20px; padding-top: 10px; border-top: 1px dashed var(--border);">
+                                <h4 style="color: var(--primary);">🚌 PISO 2 (Superior)</h4>
+                                <div class="seat-grid" id="preview-ver-piso2"></div>
+                            </div>
+                            
+                            <button class="btn-secondary" onclick="editarPlantilla()" style="width: 100%; margin-top: 1.5rem;">Editar Esta Plantilla</button>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/flotas.js"></script>
+</body>
+</html>

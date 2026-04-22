@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habilitación - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+                <div class="page-header">
+                    <h1>Habilitación de Salidas</h1>
+                    <button class="btn-primary" onclick="openModal('modal-habilitacion')">+ Habilitar Nueva Salida</button>
+                </div>
+
+                <div class="card" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; margin-bottom: 1.5rem; background: var(--bg-darker); border: 1px solid var(--primary);">
+                    <div style="flex: 1;">
+                        <h4 style="margin: 0; color: var(--text-muted);">📅 Filtrar por Fecha:</h4>
+                    </div>
+                    <div style="flex: 2; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="date" id="filtro-fecha" class="input-full" style="width: auto;">
+                        <button class="btn-secondary" onclick="cargarHoy()">Hoy</button>
+                        <button class="btn-secondary" onclick="cargarTodo()">Ver Todo</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 id="titulo-tabla">Salidas Programadas</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th> 
+                                    <th>Bus / Placa</th>
+                                    <th>Ruta</th>
+                                    <th>Tripulación (Chofer/Ayudante)</th>
+                                    <th>Asientos</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-habilitaciones">
+                                <tr><td colspan="7" class="table-empty">Seleccione una fecha o 'Ver Todo'</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="modal-habilitacion" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Habilitar Nueva Salida</h3>
+                            <button class="btn-close" onclick="closeModal('modal-habilitacion')">&times;</button>
+                        </div>
+                        <form id="form-habilitacion" class="form">
+                            <label>Seleccionar Bus
+                                <select name="flotaId" id="select-flota" required>
+                                    <option value="">-- Cargando buses... --</option>
+                                </select>
+                            </label>
+
+                            <label>Ruta / Destino
+                                <input type="text" name="ruta" list="lista-rutas" placeholder="Escribe o selecciona..." required autocomplete="off">
+                                <datalist id="lista-rutas">
+                                    <option value="La Paz - Cochabamba">
+                                    <option value="La Paz - Santa Cruz">
+                                    <option value="La Paz - Oruro">
+                                    <option value="La Paz - Potosí">
+                                    <option value="La Paz - Sucre">
+                                    <option value="La Paz - Tarija">
+                                    <option value="La Paz - Villazón">
+                                    <option value="Cochabamba - Santa Cruz">
+                                    <option value="Cochabamba - La Paz">
+                                    <option value="Santa Cruz - Yacuiba">
+                                </datalist>
+                            </label>
+
+                            <label>Fecha y Hora de Salida
+                                <input type="datetime-local" name="fechaSalida" required>
+                            </label>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                                <label style="margin-top:0;">Chofer Titular
+                                    <select name="choferId" id="select-chofer" required>
+                                        <option value="">-- Seleccione --</option>
+                                    </select>
+                                </label>
+                                <label style="margin-top:0;">Chofer Relevo (Opcional)
+                                    <select name="choferRelevoId" id="select-chofer-relevo">
+                                        <option value="">-- Ninguno --</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <label>Ayudante (Opcional)
+                                <select name="ayudanteId" id="select-ayudante">
+                                    <option value="">-- Ninguno --</option>
+                                </select>
+                            </label>
+
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Confirmar Habilitación</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="modal-detalles-viaje" class="modal">
+                    <div class="modal-content" style="max-width: 800px;">
+                        <div class="modal-header"><h3>📋 Manifiesto de Viaje</h3><button class="btn-close" onclick="closeModal('modal-detalles-viaje')">&times;</button></div>
+                        <div style="padding: 1rem; max-height: 70vh; overflow-y: auto;">
+                            <input type="hidden" id="hab-id-imprimir">
+                            <div id="contenido-detalles-viaje"></div>
+                            <button class="btn-primary" onclick="imprimirManifiesto(document.getElementById('hab-id-imprimir').value)" style="width: 100%; margin-top: 1rem;">🖨️ Imprimir Ticket 80mm</button>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/habilitacion.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caja - Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .kpi-card { background: var(--bg-lighter); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        .kpi-card h3 { font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; margin: 0; letter-spacing: 1px; }
+        .kpi-value { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-top: 10px; }
+        
+        .border-blue { border-left: 5px solid #3b82f6; }
+        .border-orange { border-left: 5px solid #f59e0b; }
+        .border-green { border-left: 5px solid #10b981; }
+
+        /* AJUSTE RESPONSIVE PARA TARJETAS */
+        @media (max-width: 768px) {
+            .grid-3 { grid-template-columns: 1fr; gap: 1rem; } /* Una columna en móvil */
+            .kpi-card { padding: 1rem; }
+            .kpi-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="main">
+            <main class="content">
+                <div class="page-header">
+                    <h1>Cierre de Caja</h1>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="filtro-fecha-caja" class="input-full" style="width: auto;">
+                        <button class="btn-primary" onclick="imprimirCierreCaja()">🖨️ Imprimir</button>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="kpi-card border-blue">
+                        <h3>Ingresos Pasajes</h3>
+                        <div class="kpi-value" id="total-boletos-caja">Bs 0.00</div>
+                    </div>
+                    <div class="kpi-card border-orange">
+                        <h3>Ingresos Encomiendas</h3>
+                        <div class="kpi-value" id="total-encomiendas-caja">Bs 0.00</div>
+                    </div>
+                    <div class="kpi-card border-green">
+                        <h3>Total Recaudado</h3>
+                        <div class="kpi-value" id="total-dia">Bs 0.00</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Movimientos Detallados</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Tipo</th>
+                                    <th>Concepto / Cliente</th>
+                                    <th>Método de Pago</th>
+                                    <th style="text-align: right;">Monto (Bs)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-movimientos">
+                                <tr><td colspan="5" class="table-empty">Cargando movimientos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div> 
+                    </div>
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script> <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/caja.js"></script>
+</body>
+</html>
